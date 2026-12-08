@@ -16,6 +16,11 @@
 
 <img src="assets/main-banner-gif.gif" alt="VanGogh-1 Hero Banner" width="100%"/>
 
+<br/><br/>
+
+<img src="assets/VanGogh-1-Live-SVG-Demo.gif" alt="VanGogh-1 Live SVG Generation Demo" width="100%"/>
+<p><em>Live SVG Painting &amp; Streaming XML Demo — <a href="https://harvatechs.github.io/VanGogh-1/">Interactive Project Page</a></em></p>
+
 </div>
 
 ---
