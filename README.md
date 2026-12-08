@@ -1,20 +1,4 @@
----
-license: apache-2.0
-pipeline_tag: image-text-to-text
-tags:
-  - asimov-super-intelligence-labs
-  - vangogh-1
-  - visual-autoregressive
-  - svg-generation
-  - vector-graphics
-  - mixture-of-experts
-  - multimodal
-library_name: transformers
----
-
 <div align="center">
-
-<img src="assets/abstract-theme-logo.png" alt="VanGogh-1 Logo" width="160"/>
 
 # VanGogh-1
 
