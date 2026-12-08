@@ -6,6 +6,8 @@
 <p><em>Built by Asimov Super Intelligence Labs</em></p>
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-2563eb.svg)](LICENSE)
+[![Hugging Face: harvadeeplabs/VanGogh-1](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-harvadeeplabs%2FVanGogh--1-ffc107.svg)](https://huggingface.co/harvadeeplabs/VanGogh-1)
+[![GitHub: harvatechs/VanGogh-1](https://img.shields.io/badge/GitHub-harvatechs%2FVanGogh--1-181717.svg?logo=github)](https://github.com/harvatechs/VanGogh-1)
 [![Parameters: 3.34B Total | ~0.5B Active](https://img.shields.io/badge/Parameters-3.34B%20Total%20%7C%20~0.5B%20Active-6c63ff.svg)](#architecture)
 [![Context Length: 32,768](https://img.shields.io/badge/Context-32%2C768%20Tokens-0ea5e9.svg)](#architecture)
 [![Weights: 3.04 GB](https://img.shields.io/badge/Weights-3.04%20GB%20Safetensors-10b981.svg)](#repository-structure)
@@ -20,7 +22,8 @@
 
 ## Release Highlights
 
-- **[2026-12-08]** Released **VanGogh-1** open-weight checkpoint (`model.safetensors`, `3,043.3 MB`), architecture definitions, and offline inference engine under the **Apache License 2.0** by **Asimov Super Intelligence Labs**.
+- **[2026-12-08]** Released **VanGogh-1** open-weight checkpoint (`model-00001-of-00002.safetensors` + `model-00002-of-00002.safetensors`, `3,043.3 MB`), architecture definitions, and offline inference engine under the **Apache License 2.0** by **Asimov Super Intelligence Labs**.
+- **Available Everywhere:** Mirror-hosted on [Hugging Face Hub (`harvadeeplabs/VanGogh-1`)](https://huggingface.co/harvadeeplabs/VanGogh-1) and [GitHub (`harvatechs/VanGogh-1`)](https://github.com/harvatechs/VanGogh-1).
 - **~0.5B Active Parameters per Token:** Combines a 3.34B-parameter Sparse Mixture-of-Experts (`VanGogh1DecoderModel`) with dual-stream visual compression (`sam_model` + `vision_model` + `MlpProjector`).
 - **Consumer-Hardware Ready:** Runs end-to-end on CPU (`0.0 MB` VRAM, `~5.7–6.4 GB` RAM) or GPU (`~982.7 MB`–`2.28 GB` VRAM) via phase-separated Active/Inactive lifecycle management.
 
