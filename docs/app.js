@@ -82,8 +82,7 @@
   if (!canvas || !ctx || !codeViewport) return;
 
   const CANVAS_BG = "#FAF6EE";
-  const VISIBLE_CODE_LINES = 24;
-  const BASE_PATHS_PER_SEC = 180; // 1x ~ 90s for 16,199 paths
+  const BASE_PATHS_PER_SEC = 195; // 1x ~ 90s for 17,574 elements
 
   let svgLines = [];
   let paths = [];
@@ -106,8 +105,30 @@
 
   clearCanvas();
 
+  function parseAttr(line, name) {
+    const m = line.match(new RegExp(`\\b${name}="([^"]+)"`));
+    return m ? m[1] : null;
+  }
+
+  function parseTransform(str) {
+    if (!str) return null;
+    let tx = 0;
+    let ty = 0;
+    let deg = 0;
+    const tMatch = str.match(/translate\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)/);
+    if (tMatch) {
+      tx = parseFloat(tMatch[1]) || 0;
+      ty = parseFloat(tMatch[2]) || 0;
+    }
+    const rMatch = str.match(/rotate\(\s*([-\d.]+)\s*\)/);
+    if (rMatch) {
+      deg = parseFloat(rMatch[1]) || 0;
+    }
+    return { tx, ty, rad: (deg * Math.PI) / 180 };
+  }
+
   function parseSvgText(rawText) {
-    svgLines = rawText.split(/\r?\n/);
+    svgLines = rawText.replace(/\r?\n$/, "").split(/\r?\n/);
     const total = svgLines.length;
     const parsed = [];
     let inStrokeGroup = false;
@@ -128,18 +149,16 @@
 
       if (!current) {
         if (line.includes("<path ")) {
-          const strokeMatch = line.match(/stroke="([^"]+)"/);
-          const fillMatch = line.match(/fill="([^"]+)"/);
-          const isStroke = Boolean(strokeMatch) || (inStrokeGroup && !fillMatch);
-          const color = (strokeMatch && strokeMatch[1]) || (fillMatch && fillMatch[1]) || "#182C4C";
+          const strokeColor = parseAttr(line, "stroke");
+          const fillColor = parseAttr(line, "fill");
+          const isStroke = Boolean(strokeColor) || (inStrokeGroup && !fillColor);
+          const color = strokeColor || fillColor || "#182C4C";
 
           const dStartIdx = line.indexOf('d="');
-          let dFirst = "";
-          if (dStartIdx !== -1) {
-            dFirst = line.slice(dStartIdx + 3);
-          }
+          const dFirst = dStartIdx !== -1 ? line.slice(dStartIdx + 3) : "";
 
           current = {
+            type: "path",
             startLine: i + 1,
             endLine: i + 1,
             isStroke,
@@ -157,6 +176,45 @@
             current = null;
             dChunks = [];
           }
+        } else if (line.includes("<ellipse ")) {
+          parsed.push({
+            type: "ellipse",
+            startLine: i + 1,
+            endLine: i + 1,
+            isStroke: false,
+            color: parseAttr(line, "fill") || "#182C4C",
+            cx: parseFloat(parseAttr(line, "cx")) || 0,
+            cy: parseFloat(parseAttr(line, "cy")) || 0,
+            rx: parseFloat(parseAttr(line, "rx")) || 0,
+            ry: parseFloat(parseAttr(line, "ry")) || 0,
+            transform: parseTransform(parseAttr(line, "transform")),
+          });
+        } else if (line.includes("<rect ")) {
+          parsed.push({
+            type: "rect",
+            startLine: i + 1,
+            endLine: i + 1,
+            isStroke: false,
+            color: parseAttr(line, "fill") || "#182C4C",
+            x: parseFloat(parseAttr(line, "x")) || 0,
+            y: parseFloat(parseAttr(line, "y")) || 0,
+            width: parseFloat(parseAttr(line, "width")) || 0,
+            height: parseFloat(parseAttr(line, "height")) || 0,
+            rx: parseFloat(parseAttr(line, "rx")) || 0,
+            transform: parseTransform(parseAttr(line, "transform")),
+          });
+        } else if (line.includes("<circle ")) {
+          parsed.push({
+            type: "circle",
+            startLine: i + 1,
+            endLine: i + 1,
+            isStroke: false,
+            color: parseAttr(line, "fill") || "#182C4C",
+            cx: parseFloat(parseAttr(line, "cx")) || 0,
+            cy: parseFloat(parseAttr(line, "cy")) || 0,
+            r: parseFloat(parseAttr(line, "r")) || 0,
+            transform: parseTransform(parseAttr(line, "transform")),
+          });
         }
       } else {
         dChunks.push(line.trim());
@@ -176,18 +234,44 @@
   }
 
   function drawPathItem(item) {
-    if (!item.p2d) {
-      item.p2d = new Path2D(item.d);
+    if (item.type === "path") {
+      if (!item.p2d) {
+        item.p2d = new Path2D(item.d);
+      }
+      if (item.isStroke) {
+        ctx.strokeStyle = item.color;
+        ctx.lineWidth = 2.0;
+        ctx.lineCap = "butt";
+        ctx.stroke(item.p2d);
+      } else {
+        ctx.fillStyle = item.color;
+        ctx.fill(item.p2d);
+      }
+      return;
     }
-    if (item.isStroke) {
-      ctx.strokeStyle = item.color;
-      ctx.lineWidth = 2.0;
-      ctx.lineCap = "butt";
-      ctx.stroke(item.p2d);
-    } else {
-      ctx.fillStyle = item.color;
-      ctx.fill(item.p2d);
+
+    ctx.save();
+    if (item.transform) {
+      ctx.translate(item.transform.tx, item.transform.ty);
+      if (item.transform.rad) ctx.rotate(item.transform.rad);
     }
+    ctx.fillStyle = item.color;
+    ctx.beginPath();
+
+    if (item.type === "ellipse") {
+      ctx.ellipse(item.cx, item.cy, item.rx, item.ry, 0, 0, Math.PI * 2);
+    } else if (item.type === "rect") {
+      if (item.rx > 0 && typeof ctx.roundRect === "function") {
+        ctx.roundRect(item.x, item.y, item.width, item.height, item.rx);
+      } else {
+        ctx.rect(item.x, item.y, item.width, item.height);
+      }
+    } else if (item.type === "circle") {
+      ctx.arc(item.cx, item.cy, item.r, 0, Math.PI * 2);
+    }
+
+    ctx.fill();
+    ctx.restore();
   }
 
   function saveCheckpoint(count) {
@@ -249,10 +333,10 @@
       '<span class="color-swatch" style="background:$1"></span><span class="tok-val">$1</span>'
     );
     // Highlight tags
-    escaped = escaped.replace(/(&lt;\/?(?:svg|g|path)\b|&gt;)/g, '<span class="tok-tag">$1</span>');
+    escaped = escaped.replace(/(&lt;\/?(?:svg|g|path|ellipse|rect|circle)\b|&gt;)/g, '<span class="tok-tag">$1</span>');
     // Highlight attribute names
     escaped = escaped.replace(
-      /\b(stroke-width|stroke-linecap|vector-effect|xmlns|version|viewBox|stroke|fill|d)=/g,
+      /\b(stroke-width|stroke-linecap|vector-effect|xmlns|version|viewBox|transform|stroke|fill|width|height|cx|cy|rx|ry|r|x|y|d)=/g,
       '<span class="tok-attr">$1</span>='
     );
     // Highlight leading SVG path command letter
@@ -262,12 +346,19 @@
 
   let lastRenderedCodeEnd = -1;
 
+  function getVisibleLineCount() {
+    const h = codeViewport.clientHeight || 240;
+    const lineH = 17;
+    return Math.max(8, Math.floor((h - 16) / lineH));
+  }
+
   function renderCodeWindow(currentLine, activeStartLine) {
     if (currentLine === lastRenderedCodeEnd) return;
     lastRenderedCodeEnd = currentLine;
 
+    const visibleLines = getVisibleLineCount();
     const endIdx = Math.max(1, Math.min(svgLines.length, currentLine));
-    const startIdx = Math.max(1, endIdx - VISIBLE_CODE_LINES + 1);
+    const startIdx = Math.max(1, endIdx - visibleLines + 1);
 
     let html = "";
     for (let ln = startIdx; ln <= endIdx; ln++) {
@@ -282,6 +373,11 @@
     codeViewport.innerHTML = html;
   }
 
+  window.addEventListener("resize", () => {
+    lastRenderedCodeEnd = -1;
+    updateReadouts();
+  });
+
   function updateReadouts() {
     const totalPaths = paths.length;
     const totalLines = svgLines.length;
@@ -289,7 +385,7 @@
 
     if (scrubber) scrubber.value = String(renderedCount);
     if (pathCounter) {
-      pathCounter.textContent = `Path ${renderedCount.toLocaleString()} / ${totalPaths.toLocaleString()}`;
+      pathCounter.textContent = `Element ${renderedCount.toLocaleString()} / ${totalPaths.toLocaleString()}`;
     }
 
     let currentLine = 1;
@@ -321,7 +417,7 @@
       phaseBadge.textContent = phaseLabel;
     }
     if (progressReadout) {
-      progressReadout.textContent = `${pct.toFixed(1)}% complete · ${renderedCount.toLocaleString()} paths rendered`;
+      progressReadout.textContent = `${pct.toFixed(1)}% complete · ${renderedCount.toLocaleString()} elements rendered`;
     }
 
     renderCodeWindow(currentLine, activeStart);

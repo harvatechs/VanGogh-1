@@ -112,7 +112,7 @@
           <div class="section-kicker">Interactive Creation Showcase</div>
           <h2 class="section-title">Live Progressive Vector Painting (SVG Demo.svg)</h2>
           <p class="section-lead">
-            <code>SVG Demo.svg</code> encodes a 1672 &times; 941 Starry Night composition in 16,199 <code>&lt;path&gt;</code> elements across 212,473 XML lines.
+            <code>SVG Demo.svg</code> encodes a 1672 &times; 941 Starry Night composition in 17,574 vector elements (16,199 <code>&lt;path&gt;</code>, 1,166 <code>&lt;ellipse&gt;</code>, 201 <code>&lt;rect&gt;</code>, and 8 <code>&lt;circle&gt;</code>) across 212,473 XML lines.
             Lines 2&ndash;74,081 draw structural contours (<code>stroke-width="2.00"</code>); lines 74,082&ndash;212,472 layer filled impasto strokes.
           </p>
         </div>
@@ -136,7 +136,7 @@
                 id="timeline-scrubber"
                 class="demo-scrubber"
                 min="0"
-                max="16199"
+                max="17574"
                 value="0"
                 disabled
                 aria-label="SVG painting progress scrubber"
@@ -163,7 +163,7 @@
             <div class="demo-panel">
               <div class="panel-head">
                 <span>2. Live Progressive SVG Painting</span>
-                <span class="panel-meta" id="path-counter">Path 0 / 16,199</span>
+                <span class="panel-meta" id="path-counter">Element 0 / 17,574</span>
               </div>
               <div class="panel-stage">
                 <canvas id="svg-paint-canvas" width="1672" height="941"></canvas>
@@ -191,7 +191,7 @@
 
           <div class="demo-footer">
             <span>Synchronized 1:1 playback from <code>assets/svg-demo.svg</code></span>
-            <span id="progress-readout">0.0% complete &middot; 0 paths rendered</span>
+            <span id="progress-readout">0.0% complete &middot; 0 elements rendered</span>
           </div>
         </div>
       </div>

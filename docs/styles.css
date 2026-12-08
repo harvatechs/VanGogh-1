@@ -313,6 +313,7 @@ code, pre {
 }
 
 .spec-pill {
+  min-width: 0;
   background: var(--bg-surface);
   border: 1px solid var(--border-warm);
   border-radius: var(--radius-md);
@@ -346,8 +347,10 @@ code, pre {
 
 .hero-frame-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 6px 12px;
   padding: 8px 16px;
   background: #101E36;
   color: #D9E2F0;
@@ -394,6 +397,7 @@ code, pre {
 
 .section {
   padding: 44px 0;
+  scroll-margin-top: 76px;
 }
 
 .section-header {
@@ -509,11 +513,11 @@ code, pre {
 }
 
 .demo-scrubber-wrap {
-  flex: 1 1 260px;
+  flex: 1 1 240px;
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 220px;
+  min-width: 0;
 }
 
 .demo-scrubber {
@@ -724,6 +728,7 @@ code, pre {
 }
 
 .card {
+  min-width: 0;
   background: var(--bg-surface);
   border: 1px solid var(--border-warm);
   border-radius: var(--radius-md);
@@ -757,6 +762,7 @@ code, pre {
 }
 
 .pipe-node {
+  min-width: 0;
   position: relative;
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
@@ -788,6 +794,7 @@ code, pre {
 
 /* Data Tables */
 .table-wrap {
+  min-width: 0;
   background: var(--bg-surface);
   border: 1px solid var(--border-warm);
   border-radius: var(--radius-md);
@@ -902,6 +909,7 @@ tr.row-total td {
    ========================================================================== */
 
 .code-card {
+  min-width: 0;
   background: var(--bg-code);
   border-radius: var(--radius-md);
   border: 1px solid #223556;
@@ -1013,6 +1021,11 @@ tr.row-total td {
   .demo-panel {
     border-right: none;
     border-bottom: 1px solid var(--border-warm);
+  }
+
+  .code-stage {
+    aspect-ratio: auto;
+    height: 340px;
   }
 
   .pipeline {
