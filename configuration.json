@@ -1,0 +1,6 @@
+{
+  "framework": "pytorch",
+  "task": "image-text-to-text",
+  "model": "VanGogh-1",
+  "organization": "Asimov Super Intelligence Labs"
+}

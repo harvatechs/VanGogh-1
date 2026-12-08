@@ -1,0 +1,14 @@
+torch>=2.6.0
+torchvision>=0.21.0
+transformers==4.46.3
+tokenizers==0.20.3
+safetensors>=0.4.5
+accelerate>=1.0.0
+einops>=0.8.0
+addict>=2.4.0
+easydict>=1.13
+pillow>=10.0.0
+psutil>=6.0.0
+requests>=2.31.0
+tqdm>=4.66.0
+numpy>=1.26.0
