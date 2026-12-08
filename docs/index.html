@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VanGogh-1 — Visual Autoregressive Vector Generation Model</title>
+  <meta name="description" content="VanGogh-1 is a 3.34B-parameter (~0.5B active) open-weight visual autoregressive Sparse MoE model that converts raster images into structured SVG code." />
+  <meta property="og:title" content="VanGogh-1 — Asimov Super Intelligence Labs" />
+  <meta property="og:description" content="Open-weight visual autoregressive vector generation model (Apache-2.0)." />
+  <meta property="og:image" content="assets/main-banner.png" />
+  <link rel="icon" type="image/png" href="assets/abstract-theme-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <img src="assets/abstract-theme-logo.png" alt="VanGogh-1 Emblem" class="brand-logo" />
+        <span>VanGogh-1</span>
+      </a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#demo">Live SVG Demo</a></li>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#benchmarks">Benchmarks</a></li>
+        <li><a href="#quickstart">Quickstart</a></li>
+        <li><a href="#citation">Citation</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="https://huggingface.co/harvadeeplabs/VanGogh-1" class="btn btn-outline btn-sm" target="_blank" rel="noopener">Hugging Face</a>
+        <a href="https://github.com/harvatechs/VanGogh-1" class="btn btn-primary btn-sm" target="_blank" rel="noopener">GitHub</a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-badge">
+          <span class="hero-badge-dot" aria-hidden="true"></span>
+          <span>Apache-2.0 Open-Weight Release &middot; 2026-12-08</span>
+        </div>
+
+        <h1 class="hero-title">VanGogh-1</h1>
+        <p class="hero-subtitle">Open-Weight Visual Autoregressive Vector Generation Model</p>
+        <p class="hero-meta">Asimov Super Intelligence Labs &middot; Sharded Safetensors (3,043.3 MB)</p>
+
+        <div class="hero-actions">
+          <a href="#demo" class="btn btn-gold">Watch Live SVG Demo</a>
+          <a href="https://github.com/harvatechs/VanGogh-1" class="btn btn-primary" target="_blank" rel="noopener">GitHub Repository</a>
+          <a href="https://huggingface.co/harvadeeplabs/VanGogh-1" class="btn btn-outline" target="_blank" rel="noopener">Hugging Face Weights</a>
+          <a href="#benchmarks" class="btn btn-outline">Benchmarks</a>
+        </div>
+
+        <div class="spec-strip">
+          <div class="spec-pill">
+            <div class="spec-value">3.34B / ~0.5B</div>
+            <div class="spec-label">Total / Active Params</div>
+          </div>
+          <div class="spec-pill">
+            <div class="spec-value">32,768</div>
+            <div class="spec-label">Context Window</div>
+          </div>
+          <div class="spec-pill">
+            <div class="spec-value">3.04 GB</div>
+            <div class="spec-label">Safetensors Footprint</div>
+          </div>
+          <div class="spec-pill">
+            <div class="spec-value">0 MB VRAM</div>
+            <div class="spec-label">Default CPU Profile</div>
+          </div>
+        </div>
+
+        <div class="hero-frame">
+          <div class="hero-frame-bar">
+            <span>VanGogh-1 &middot; Dual-Stream Vision + Sparse MoE Autoregressive Vector Synthesis</span>
+            <span>1672 &times; 941</span>
+          </div>
+          <img
+            src="assets/main-banner-gif.gif"
+            alt="VanGogh-1 animated hero showcase painting raster artwork into structured SVG strokes"
+            class="hero-gif"
+            width="1672"
+            height="941"
+          />
+        </div>
+        <p class="hero-caption">
+          Animated synthesis preview from <code>assets/main-banner-gif.gif</code>. Scroll down to inspect the live 212,473-line vector reconstruction in real time.
+        </p>
+      </div>
+    </section>
+
+    <!-- Van Gogh Brushstroke Divider -->
+    <div class="brush-divider" aria-hidden="true">
+      <svg viewBox="0 0 960 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 14C78 4 142 22 218 13C294 4 362 21 446 13C530 5 606 21 694 12C782 3 868 20 952 12" stroke="#182C4C" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M180 18C248 10 318 22 396 15C474 8 548 20 628 14C708 8 776 19 852 13" stroke="#D49A1A" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- Interactive 3-Panel SVG Demo -->
+    <section id="demo" class="section">
+      <div class="container-wide">
+        <div class="section-header">
+          <div class="section-kicker">Interactive Creation Showcase</div>
+          <h2 class="section-title">Live Progressive Vector Painting (SVG Demo.svg)</h2>
+          <p class="section-lead">
+            <code>SVG Demo.svg</code> encodes a 1672 &times; 941 Starry Night composition in 16,199 <code>&lt;path&gt;</code> elements across 212,473 XML lines.
+            Lines 2&ndash;74,081 draw structural contours (<code>stroke-width="2.00"</code>); lines 74,082&ndash;212,472 layer filled impasto strokes.
+          </p>
+        </div>
+
+        <div class="demo-shell">
+          <div class="demo-toolbar">
+            <div class="demo-controls-left">
+              <button type="button" id="btn-play-pause" class="demo-btn demo-btn-primary" disabled>Play</button>
+              <button type="button" id="btn-reset" class="demo-btn" disabled>Reset</button>
+              <div class="speed-group" role="group" aria-label="Playback speed">
+                <button type="button" class="speed-btn active" data-speed="1">1x</button>
+                <button type="button" class="speed-btn" data-speed="2">2x</button>
+                <button type="button" class="speed-btn" data-speed="5">5x</button>
+                <button type="button" class="speed-btn" data-speed="10">10x</button>
+              </div>
+            </div>
+
+            <div class="demo-scrubber-wrap">
+              <input
+                type="range"
+                id="timeline-scrubber"
+                class="demo-scrubber"
+                min="0"
+                max="16199"
+                value="0"
+                disabled
+                aria-label="SVG painting progress scrubber"
+              />
+              <span id="phase-badge" class="demo-phase-badge">Loading SVG...</span>
+            </div>
+
+            <a href="assets/svg-demo.svg" download="SVG Demo.svg" class="demo-btn">Download SVG (7.4 MB)</a>
+          </div>
+
+          <div class="demo-grid">
+            <!-- Panel 1: Original Artwork -->
+            <div class="demo-panel">
+              <div class="panel-head">
+                <span>1. Original Artwork</span>
+                <span class="panel-meta">1672 &times; 941 PNG</span>
+              </div>
+              <div class="panel-stage">
+                <img src="assets/main-banner.png" alt="Original raster artwork reference for SVG Demo" width="1672" height="941" />
+              </div>
+            </div>
+
+            <!-- Panel 2: Live Progressive SVG Painting -->
+            <div class="demo-panel">
+              <div class="panel-head">
+                <span>2. Live Progressive SVG Painting</span>
+                <span class="panel-meta" id="path-counter">Path 0 / 16,199</span>
+              </div>
+              <div class="panel-stage">
+                <canvas id="svg-paint-canvas" width="1672" height="941"></canvas>
+                <div id="demo-loading" class="loading-overlay">
+                  <div id="loading-text">Fetching SVG Demo.svg (7.4 MB)...</div>
+                  <div class="loading-bar">
+                    <div id="loading-bar-fill" class="loading-bar-fill"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Live Streaming SVG Source Code -->
+            <div class="demo-panel">
+              <div class="panel-head">
+                <span>3. Live Streaming SVG Source Code</span>
+                <span class="panel-meta">
+                  <span id="active-color-dot" class="color-swatch" style="background: #11253f;"></span>
+                  <span id="line-counter">L 1 / 212,473</span>
+                </span>
+              </div>
+              <div id="code-viewport" class="code-stage" aria-label="Streaming SVG XML source lines"></div>
+            </div>
+          </div>
+
+          <div class="demo-footer">
+            <span>Synchronized 1:1 playback from <code>assets/svg-demo.svg</code></span>
+            <span id="progress-readout">0.0% complete &middot; 0 paths rendered</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Van Gogh Brushstroke Divider -->
+    <div class="brush-divider" aria-hidden="true">
+      <svg viewBox="0 0 960 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 13C96 22 184 4 276 13C368 22 456 5 548 14C640 23 732 6 824 14C882 19 922 15 950 11" stroke="#2B5088" stroke-width="3" stroke-linecap="round"/>
+        <path d="M110 10C188 18 268 7 352 14C436 21 518 8 602 15" stroke="#D49A1A" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- Overview -->
+    <section id="overview" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Model Design</div>
+          <h2 class="section-title">How VanGogh-1 Solves Long-Context Vector Generation</h2>
+          <p class="section-lead">
+            Generating valid <code>&lt;svg&gt;</code> XML for detailed images requires thousands of output tokens. VanGogh-1 compresses the visual prefix and routes decoding through sparse experts so consumer CPUs and low-VRAM GPUs can run the full 3.34B-parameter model locally.
+          </p>
+        </div>
+
+        <div class="cards-3">
+          <article class="card card-accent">
+            <h3>Dual-Stream Visual Compression</h3>
+            <p>
+              <code>sam_model</code> (12L ViT, 95.57M) and <code>vision_model</code> (24L ViT, 303.18M) process a 1024&times;1024 or 2048&times;2048 padded canvas without tiling. <code>MlpProjector</code> maps features into 273 or 1,057 visual tokens.
+            </p>
+          </article>
+
+          <article class="card card-accent">
+            <h3>Sparse MoE Decoder</h3>
+            <p>
+              <code>VanGogh1DecoderModel</code> pairs 1 dense FFN layer with 11 Sparse MoE layers (64 routed experts + 2 shared experts). Only 6 routed experts activate per token (~0.5B active parameters) across a 32,768-token context.
+            </p>
+          </article>
+
+          <article class="card card-accent">
+            <h3>Active / Inactive Lifecycle</h3>
+            <p>
+              Phase 1 encodes the image on CPU and immediately detaches the vision tower to Inactive Standby (<code>sam_model=None</code>). Phase 2 decodes SVG tokens without holding vision weights in active memory.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section id="architecture" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Architecture</div>
+          <h2 class="section-title">End-to-End Pipeline &amp; Parameter Breakdown</h2>
+          <p class="section-lead">
+            <code>VanGogh1ForCausalLM</code> totals 3,336.11M parameters packed into two safetensors shards (3,043.3 MB total, 6,934 tensors) with 4-bit sparse expert projections (<code>CompactExpertLinear</code>).
+          </p>
+        </div>
+
+        <div class="pipeline" aria-label="VanGogh-1 inference pipeline">
+          <div class="pipe-node">
+            <div class="pipe-step">STEP 01</div>
+            <div class="pipe-title">Input Raster</div>
+            <div class="pipe-desc">PNG, JPG, or WebP input image</div>
+          </div>
+          <div class="pipe-node">
+            <div class="pipe-step">STEP 02</div>
+            <div class="pipe-title">Canvas Pad</div>
+            <div class="pipe-desc">Alpha flatten + neutral gray pad (1024 or 2048)</div>
+          </div>
+          <div class="pipe-node">
+            <div class="pipe-step">STEP 03</div>
+            <div class="pipe-title">Dual-Stream Vision</div>
+            <div class="pipe-desc">sam_model + vision_model + MlpProjector &rarr; Standby</div>
+          </div>
+          <div class="pipe-node">
+            <div class="pipe-step">STEP 04</div>
+            <div class="pipe-title">Sparse MoE Decode</div>
+            <div class="pipe-desc">12L Transformer (top-6 of 64 experts, ~0.5B active)</div>
+          </div>
+          <div class="pipe-node">
+            <div class="pipe-step">STEP 05</div>
+            <div class="pipe-title">Semantic SVG</div>
+            <div class="pipe-desc">Structured &lt;svg&gt;, &lt;g&gt;, and &lt;path&gt; XML</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Subsystem</th>
+                <th>Configuration</th>
+                <th class="num">Parameters</th>
+                <th class="num">Active / Token</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Visual Encoder &mdash; Local Stream</strong></td>
+                <td><code>sam_model</code>: 12L ViT (768 dim, 12 heads, windowed + global attn)</td>
+                <td class="num">95.57M</td>
+                <td class="num">Phase 1 only</td>
+              </tr>
+              <tr>
+                <td><strong>Visual Encoder &mdash; Global Stream</strong></td>
+                <td><code>vision_model</code>: 24L ViT (1024 dim, 16 heads)</td>
+                <td class="num">303.18M</td>
+                <td class="num">Phase 1 only</td>
+              </tr>
+              <tr>
+                <td><strong>Visual Projector</strong></td>
+                <td><code>MlpProjector</code>: Linear (2048 &rarr; 1280)</td>
+                <td class="num">2.62M</td>
+                <td class="num">Phase 1 only</td>
+              </tr>
+              <tr>
+                <td><strong>Token Embeddings &amp; LM Head</strong></td>
+                <td><code>embed_tokens</code> + <code>lm_head</code> (129,280 vocab, 1280 dim)</td>
+                <td class="num">330.96M</td>
+                <td class="num">Lookup + Output</td>
+              </tr>
+              <tr>
+                <td><strong>Decoder Attention</strong></td>
+                <td>12L MHA (10 heads, 128 head dim, RoPE, 32,768 ctx)</td>
+                <td class="num">78.64M</td>
+                <td class="num">78.64M</td>
+              </tr>
+              <tr>
+                <td><strong>Layer 0 Dense FFN</strong></td>
+                <td>SwiGLU (1280 &rarr; 6848 &rarr; 1280)</td>
+                <td class="num">26.30M</td>
+                <td class="num">26.30M</td>
+              </tr>
+              <tr>
+                <td><strong>MoE Shared Experts</strong></td>
+                <td>11 layers &times; 2 shared experts (1792 intermediate)</td>
+                <td class="num">75.69M</td>
+                <td class="num">75.69M</td>
+              </tr>
+              <tr>
+                <td><strong>MoE Routed Experts</strong></td>
+                <td>11 layers &times; 64 routed experts (896 intermediate, top-6)</td>
+                <td class="num">2,422.21M</td>
+                <td class="num">~227.08M</td>
+              </tr>
+              <tr>
+                <td><strong>MoE Gates &amp; LayerNorms</strong></td>
+                <td>11 router gates (0.90M) + RMSNorms (0.03M)</td>
+                <td class="num">0.93M</td>
+                <td class="num">0.93M</td>
+              </tr>
+              <tr class="row-total">
+                <td>Total</td>
+                <td>End-to-End Visual Autoregressive MoE (<code>VanGogh1ForCausalLM</code>)</td>
+                <td class="num">3,336.11M</td>
+                <td class="num">~0.5B</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Van Gogh Brushstroke Divider -->
+    <div class="brush-divider" aria-hidden="true">
+      <svg viewBox="0 0 960 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 14C102 6 196 20 292 12C388 4 484 21 580 13C676 5 772 20 868 12C906 9 934 11 952 14" stroke="#182C4C" stroke-width="3" stroke-linecap="round"/>
+        <path d="M220 16C310 9 402 19 496 12C590 5 682 18 776 12" stroke="#D49A1A" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- Benchmarks & Sample Inspection -->
+    <section id="benchmarks" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Verified Telemetry</div>
+          <h2 class="section-title">Consumer-Hardware Benchmarks &amp; Memory Profiles</h2>
+          <p class="section-lead">
+            Measured end-to-end on an AMD Ryzen 5 5500 (6 cores / 12 threads), 16 GB DDR4 RAM, Windows, Python 3.11.15, PyTorch 2.14.1, and Transformers 4.46.3 using the default <code>cpu</code> profile on <code>examples/geometric_badge.png</code> (1024&times;1024, <code>--temp 0.0</code>).
+          </p>
+        </div>
+
+        <div class="cards-2" style="margin-bottom: 24px;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Benchmark Metric</th>
+                  <th class="num">Measured Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Checkpoint Load Time</td>
+                  <td class="num">22.06 s</td>
+                </tr>
+                <tr>
+                  <td>Phase 1 &mdash; Visual Encoding (1024&times;1024)</td>
+                  <td class="num">12.71 s</td>
+                </tr>
+                <tr>
+                  <td>Phase 2 &mdash; Autoregressive SVG Decode</td>
+                  <td class="num">257.56 s</td>
+                </tr>
+                <tr>
+                  <td>Total Generation Time (excl. load)</td>
+                  <td class="num">270.27 s</td>
+                </tr>
+                <tr>
+                  <td>Generated Tokens &amp; Throughput</td>
+                  <td class="num">313 tok (1.22 tok/s)</td>
+                </tr>
+                <tr>
+                  <td>Process RAM (Load &rarr; End)</td>
+                  <td class="num">6,382.6 &rarr; 5,727.4 MB</td>
+                </tr>
+                <tr>
+                  <td>GPU VRAM Usage (<code>cpu</code> profile)</td>
+                  <td class="num">0.0 MB</td>
+                </tr>
+                <tr>
+                  <td>XML Well-Formedness (<code>ElementTree</code>)</td>
+                  <td class="num"><span class="badge-pass">Pass (1/1)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Semantic Layer Inspection: geometric_badge.svg</h3>
+            <p style="margin-bottom: 14px;">
+              VanGogh-1 decomposed the raster badge into four semantic <code>&lt;g&gt;</code> groups matching the target regions and palette.
+            </p>
+            <div class="sample-pair">
+              <div class="sample-box">
+                <img src="assets/geometric_badge.png" alt="Input raster geometric_badge.png" />
+                <span>Input: geometric_badge.png</span>
+              </div>
+              <div class="sample-box">
+                <img src="assets/geometric_badge.svg" alt="Generated vector geometric_badge.svg" />
+                <span>Output: geometric_badge.svg (313 tok)</span>
+              </div>
+            </div>
+            <ul class="layer-list">
+              <li><span class="layer-dot" style="background:#f6f7fc"></span><code>&lt;g id="background"&gt;</code>: <code>#f6f7fc</code> canvas path</li>
+              <li><span class="layer-dot" style="background:#6c63ff"></span><code>&lt;g id="rounded-frame"&gt;</code>: <code>#6c63ff</code> border + <code>#181824</code> inner frame</li>
+              <li><span class="layer-dot" style="background:#32bff3"></span><code>&lt;g id="circle"&gt;</code>: <code>#32bff3</code> Bezier circle path</li>
+              <li><span class="layer-dot" style="background:#f176c5"></span><code>&lt;g id="triangle"&gt;</code>: <code>#f176c5</code> closed polygon path</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Memory Profile</th>
+                <th class="num">Resident VRAM</th>
+                <th class="num">Process RAM</th>
+                <th>Active / Inactive Strategy</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>cpu</code> <em>(default)</em></td>
+                <td class="num">0.0 MB</td>
+                <td class="num">~5.7&ndash;6.4 GB</td>
+                <td>Vision &amp; Sparse MoE Decoder on CPU across 6 physical threads</td>
+              </tr>
+              <tr>
+                <td><code>ultra_low_vram</code></td>
+                <td class="num">982.7 MB</td>
+                <td class="num">~3.8&ndash;4.0 GB</td>
+                <td>Vision on CPU; 8/64 LRU GPU Expert Cache per layer</td>
+              </tr>
+              <tr>
+                <td><code>balanced</code></td>
+                <td class="num">1,966.1&ndash;2,282.1 MB</td>
+                <td class="num">~2.5&ndash;2.9 GB</td>
+                <td>Vision on CPU; all 704 Sparse MoE experts GPU-resident; <code>lm_head</code> on CPU</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quickstart -->
+    <section id="quickstart" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Inference</div>
+          <h2 class="section-title">Local Quickstart &amp; Streaming API</h2>
+          <p class="section-lead">
+            Requires Python 3.10+ (tested on 3.11.15) and Git LFS for the sharded safetensors weights. Use <code>infer.py</code> or <code>VanGogh1Engine</code> to load the packed 4-bit sparse experts.
+          </p>
+        </div>
+
+        <div class="code-card">
+          <div class="code-tabs">
+            <div class="tab-list" role="tablist">
+              <button type="button" class="tab-btn active" data-tab="cli">CLI (infer.py)</button>
+              <button type="button" class="tab-btn" data-tab="python">Python API (VanGogh1Engine)</button>
+              <button type="button" class="tab-btn" data-tab="config">Transformers Config</button>
+            </div>
+            <button type="button" class="copy-btn" id="copy-code-btn">Copy</button>
+          </div>
+
+          <div class="code-pane active" data-pane="cli">
+<pre class="code-block"><code>git lfs install
+git clone https://github.com/harvatechs/VanGogh-1.git
+cd VanGogh-1
+pip install -r requirements.txt
+
+python infer.py examples/geometric_badge.png output.svg --canvas 1024 --temp 0.0 --max-tokens 4096 --profile cpu</code></pre>
+          </div>
+
+          <div class="code-pane" data-pane="python">
+<pre class="code-block"><code>from PIL import Image
+from vangogh_engine import VanGogh1Engine
+
+engine = VanGogh1Engine(memory_profile="cpu", max_gpu_experts_per_layer=8)
+engine.load()
+
+with Image.open("examples/geometric_badge.png") as img:
+    for event in engine.generate_svg_stream(
+        img,
+        canvas_size=1024,      # 1024 (273 visual tokens) or 2048 (1,057 tokens)
+        temperature=0.0,       # 0.0-0.3 for logos/UI; 0.5-0.8 for art/photos
+        max_new_tokens=4096,
+    ):
+        if event["type"] == "token":
+            print(event["text"], end="", flush=True)
+        elif event["type"] == "done":
+            with open("output.svg", "w", encoding="utf-8") as f:
+                f.write(event["svg"] or event["raw"])</code></pre>
+          </div>
+
+          <div class="code-pane" data-pane="config">
+<pre class="code-block"><code>from transformers import AutoConfig, AutoTokenizer
+
+config = AutoConfig.from_pretrained(".", trust_remote_code=True, local_files_only=True)
+tokenizer = AutoTokenizer.from_pretrained(".", trust_remote_code=True, local_files_only=True)
+print(type(config).__name__, config.model_type, len(tokenizer))</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Citation -->
+    <section id="citation" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">License &amp; Citation</div>
+          <h2 class="section-title">BibTeX</h2>
+          <p class="section-lead">
+            VanGogh-1 is released by Asimov Super Intelligence Labs under the Apache License 2.0.
+          </p>
+        </div>
+
+        <div class="code-card">
+          <div class="code-tabs">
+            <div class="tab-list">
+              <span class="tab-btn active" style="cursor:default">citation.bib</span>
+            </div>
+            <button type="button" class="copy-btn" id="copy-bib-btn">Copy BibTeX</button>
+          </div>
+<pre class="code-block" id="bibtex-text"><code>@misc{asimov_vangogh1_2026,
+  title  = {VanGogh-1: Open-Weight Visual Autoregressive Vector Generation Model},
+  author = {Asimov Super Intelligence Labs},
+  year   = {2026}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand" style="font-size: 1.05rem;">
+        <img src="assets/abstract-theme-logo.png" alt="VanGogh-1 Emblem" class="brand-logo" style="width:28px;height:28px;" />
+        <span>VanGogh-1 &middot; Asimov Super Intelligence Labs</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/harvatechs/VanGogh-1" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://huggingface.co/harvadeeplabs/VanGogh-1" target="_blank" rel="noopener">Hugging Face</a>
+        <a href="https://github.com/harvatechs/VanGogh-1/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 License</a>
+        <a href="https://github.com/harvatechs/VanGogh-1/blob/main/BENCHMARKS.md" target="_blank" rel="noopener">BENCHMARKS.md</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
